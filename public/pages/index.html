@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <div class="landing-container">
+    <div class="lang-toggle">
+      <button id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+
+    <div class="landing-card">
+      <h1 class="logo">MeetEdu</h1>
+      <p class="tagline" data-i18n="tagline">منصة الاجتماعات الخاصة بين المعلمين والطلاب</p>
+
+      <div class="landing-actions">
+        <a href="/pages/login.html" class="btn btn-primary" data-i18n="login">تسجيل الدخول</a>
+        <a href="/pages/register.html" class="btn btn-outline" data-i18n="register">إنشاء حساب</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script>initLang();</script>
+</body>
+</html>

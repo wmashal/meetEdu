@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إعداد الملف — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+<div class="auth-container">
+  <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+  <div class="auth-card" style="max-width:480px">
+    <span class="logo">MeetEdu</span>
+    <h2 data-i18n="studentSetupTitle">مرحباً! اختر صفك الدراسي</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;font-size:.9rem" data-i18n="studentSetupSub">ستظهر لك فقط المعلمون الذين يدرّسون في صفك.</p>
+
+    <div class="form-group">
+      <label data-i18n="classes">الصف الدراسي</label>
+      <select id="classSelect" required>
+        <option value="" data-i18n="selectClass">اختر صفك</option>
+      </select>
+    </div>
+
+    <div id="errorMsg" class="error-msg hidden"></div>
+    <button class="btn btn-primary btn-full" onclick="saveSetup()" data-i18n="save">حفظ والمتابعة</button>
+  </div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['student']);
+  if (user.profileSetup) location.href = '/pages/student/dashboard.html';
+
+  async function loadClasses() {
+    const res  = await fetch('/api/classes');
+    const data = await res.json();
+    const sel  = document.getElementById('classSelect');
+    if (!data.classes?.length) {
+      sel.innerHTML = `<option value="">${getLang() === 'ar' ? 'لا توجد صفوف' : 'No classes found'}</option>`;
+      return;
+    }
+    sel.innerHTML = `<option value="">${getLang() === 'ar' ? 'اختر صفك' : 'Select your class'}</option>` +
+      data.classes.map(c => `<option value="${c._id}">${c.nameAr} — ${c.nameEn} (${c.grade})</option>`).join('');
+  }
+
+  async function saveSetup() {
+    const classId = document.getElementById('classSelect').value;
+    const errEl   = document.getElementById('errorMsg');
+    errEl.classList.add('hidden');
+
+    if (!classId) {
+      errEl.textContent = getLang() === 'ar' ? 'اختر صفك الدراسي' : 'Please select your class';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const res  = await fetch('/api/student/setup', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ classId })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      errEl.textContent = data.message;
+      errEl.classList.remove('hidden');
+      return;
+    }
+    localStorage.setItem('user', JSON.stringify(data.user));
+    location.href = '/pages/student/dashboard.html';
+  }
+
+  loadClasses();
+</script>
+</body>
+</html>

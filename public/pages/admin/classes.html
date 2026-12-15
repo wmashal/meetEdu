@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الصفوف — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">MeetEdu<span>منصة الاجتماعات</span></div>
+    <nav class="sidebar-nav">
+      <a href="/pages/admin/dashboard.html"><span class="nav-icon">🏠</span><span data-i18n="dashboard">لوحة التحكم</span></a>
+      <a href="/pages/admin/classes.html" class="active"><span class="nav-icon">🏫</span><span data-i18n="classes">الصفوف</span></a>
+      <a href="/pages/admin/subjects.html"><span class="nav-icon">📚</span><span data-i18n="subjects">المواد</span></a>
+      <a href="/pages/admin/users.html"><span class="nav-icon">👥</span><span data-i18n="users">المستخدمون</span></a>
+      <a href="/pages/admin/meetings.html"><span class="nav-icon">📅</span><span data-i18n="meetings">الاجتماعات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><strong id="sidebarName"></strong><span data-i18n="admin">المدير</span></div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="handleLogout()" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+
+    <div class="page-header">
+      <h1 data-i18n="classes">الصفوف</h1>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h3 data-i18n="classes">الصفوف</h3>
+        <button class="btn btn-primary btn-sm" onclick="openAddModal()">
+          + <span data-i18n="add">إضافة</span>
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="nameAr">الاسم بالعربي</th>
+            <th data-i18n="nameEn">الاسم بالإنجليزي</th>
+            <th data-i18n="grade">المرحلة</th>
+            <th data-i18n="status">الحالة</th>
+            <th data-i18n="actions">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="classesTable">
+          <tr><td colspan="5" style="text-align:center;color:var(--text-muted)">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay hidden" id="classModal">
+  <div class="modal">
+    <h3 id="modalTitle" data-i18n="add">إضافة صف</h3>
+    <input type="hidden" id="editId" />
+    <div class="form-group">
+      <label data-i18n="nameAr">الاسم بالعربي</label>
+      <input type="text" id="fnameAr" required />
+    </div>
+    <div class="form-group">
+      <label data-i18n="nameEn">الاسم بالإنجليزي</label>
+      <input type="text" id="fnameEn" required />
+    </div>
+    <div class="form-group">
+      <label data-i18n="grade">المرحلة الدراسية</label>
+      <input type="text" id="fgrade" required placeholder="مثال: Grade 10 / الصف العاشر" />
+    </div>
+    <div id="modalError" class="error-msg hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()" data-i18n="cancel">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveClass()" data-i18n="save">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/admin.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['admin']);
+  document.getElementById('sidebarName').textContent = getLang() === 'ar' ? user.nameAr : user.nameEn;
+  loadClasses();
+</script>
+</body>
+</html>

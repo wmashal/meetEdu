@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إعداد الملف — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+<div class="auth-container">
+  <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+  <div class="auth-card" style="max-width:580px">
+    <span class="logo">MeetEdu</span>
+    <h2 data-i18n="teacherSetupTitle">مرحباً! اختر الصفوف والمواد التي تدرّسها</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;font-size:.9rem" data-i18n="teacherSetupSub">يمكن للطلاب في هذه الصفوف حجز اجتماعات معك.</p>
+
+    <div id="assignmentsList"></div>
+
+    <button class="btn btn-outline btn-sm" onclick="addRow()" style="margin-bottom:20px">
+      + <span data-i18n="addAssignment">إضافة صف / مادة</span>
+    </button>
+
+    <div id="errorMsg" class="error-msg hidden"></div>
+    <button class="btn btn-primary btn-full" onclick="saveSetup()" data-i18n="save">حفظ والمتابعة</button>
+  </div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['teacher']);
+  if (user.profileSetup) location.href = '/pages/teacher/dashboard.html';
+
+  let classes  = [];
+  let subjects = [];
+
+  async function loadOptions() {
+    const [cRes, sRes] = await Promise.all([
+      fetch('/api/classes').then(r => r.json()),
+      fetch('/api/subjects').then(r => r.json())
+    ]);
+    classes  = cRes.classes  || [];
+    subjects = sRes.subjects || [];
+
+    if (!classes.length) {
+      document.getElementById('assignmentsList').innerHTML =
+        `<p style="color:var(--text-muted);text-align:center">${getLang()==='ar'?'لا توجد صفوف. تواصل مع المدير.':'No classes found. Contact admin.'}</p>`;
+      return;
+    }
+    if (!subjects.length) {
+      document.getElementById('assignmentsList').innerHTML =
+        `<p style="color:var(--text-muted);text-align:center">${getLang()==='ar'?'لا توجد مواد. تواصل مع المدير.':'No subjects found. Contact admin.'}</p>`;
+      return;
+    }
+    addRow(); // start with one empty row
+  }
+
+  function classOptions() {
+    return classes.map(c => `<option value="${c._id}">${c.nameAr} — ${c.nameEn} (${c.grade})</option>`).join('');
+  }
+  function subjectOptions() {
+    return subjects.map(s => `<option value="${s._id}">${s.nameAr} — ${s.nameEn}</option>`).join('');
+  }
+
+  let rowIndex = 0;
+  function addRow() {
+    const idx = rowIndex++;
+    const lng = getLang();
+    const div = document.createElement('div');
+    div.className = 'assignment-row';
+    div.id = `row_${idx}`;
+    div.dataset.idx = idx;
+    div.innerHTML = `
+      <div class="form-group" style="margin:0">
+        <label>${lng === 'ar' ? 'الصف' : 'Class'}</label>
+        <select id="cls_${idx}">
+          <option value="">${lng === 'ar' ? 'اختر الصف' : 'Select class'}</option>
+          ${classOptions()}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>${lng === 'ar' ? 'المادة' : 'Subject'}</label>
+        <select id="sub_${idx}">
+          <option value="">${lng === 'ar' ? 'اختر المادة' : 'Select subject'}</option>
+          ${subjectOptions()}
+        </select>
+      </div>
+      <button class="remove-btn" onclick="removeRow('row_${idx}')">✕</button>
+    `;
+    document.getElementById('assignmentsList').appendChild(div);
+  }
+
+  function removeRow(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  async function saveSetup() {
+    const errEl = document.getElementById('errorMsg');
+    errEl.classList.add('hidden');
+
+    const rows = document.querySelectorAll('.assignment-row');
+    const assignments = [];
+
+    for (const row of rows) {
+      const cls = document.getElementById('cls_' + row.dataset.idx)?.value;
+      const sub = document.getElementById('sub_' + row.dataset.idx)?.value;
+      if (cls && sub) assignments.push({ class: cls, subject: sub });
+    }
+
+    if (!assignments.length) {
+      errEl.textContent = getLang() === 'ar' ? 'أضف صفاً ومادة واحدة على الأقل' : 'Add at least one class and subject';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    // Check for duplicate class+subject
+    const keys = assignments.map(a => `${a.class}_${a.subject}`);
+    if (new Set(keys).size !== keys.length) {
+      errEl.textContent = getLang() === 'ar' ? 'لا يمكن تكرار نفس الصف والمادة' : 'Duplicate class+subject found';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const res  = await fetch('/api/teacher/setup', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assignments })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      errEl.textContent = data.message;
+      errEl.classList.remove('hidden');
+      return;
+    }
+    localStorage.setItem('user', JSON.stringify(data.user));
+    location.href = '/pages/teacher/dashboard.html';
+  }
+
+  loadOptions();
+</script>
+</body>
+</html>

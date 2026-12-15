@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المعلم — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">MeetEdu<span>منصة الاجتماعات</span></div>
+    <nav class="sidebar-nav">
+      <a href="/pages/teacher/dashboard.html" class="active"><span class="nav-icon">🏠</span><span data-i18n="dashboard">لوحة التحكم</span></a>
+      <a href="/pages/teacher/meetings.html"><span class="nav-icon">📅</span><span data-i18n="meetings">الاجتماعات</span></a>
+      <a href="/pages/teacher/availability.html"><span class="nav-icon">🕐</span><span data-i18n="availability">أوقات التوفر</span></a>
+      <a href="/pages/teacher/calendar.html"><span class="nav-icon">📆</span><span data-i18n="calendar">التقويم</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><strong id="sidebarName"></strong><span data-i18n="teacher">معلم</span></div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="handleLogout()" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+    <div class="page-header">
+      <h1 data-i18n="dashboard">لوحة التحكم</h1>
+      <p id="welcomeMsg"></p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">📅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-label" data-i18n="totalMeetings">إجمالي الاجتماعات</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statPending">—</div>
+          <div class="stat-label" data-i18n="pending">قيد الانتظار</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statConfirmed">—</div>
+          <div class="stat-label" data-i18n="confirmed">مؤكد</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next meeting -->
+    <div id="nextMeetingCard" class="next-meeting-card hidden">
+      <div class="label" data-i18n="nextMeeting">الاجتماع القادم</div>
+      <div class="meeting-title" id="nextTitle">—</div>
+      <div class="meeting-meta">
+        <span id="nextDate"></span>
+        <span id="nextTime"></span>
+        <span id="nextClass"></span>
+      </div>
+    </div>
+
+    <!-- Pending requests table -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <h3 data-i18n="pendingRequests">طلبات الاجتماع</h3>
+        <a href="/pages/teacher/meetings.html" class="btn btn-outline btn-sm" data-i18n="showAll">عرض الكل</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="student">الطالب</th>
+            <th data-i18n="date">التاريخ</th>
+            <th data-i18n="time">الوقت</th>
+            <th data-i18n="actions">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="pendingTable">
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/teacher.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['teacher']);
+  if (!user.profileSetup) location.href = '/pages/teacher/setup.html';
+  document.getElementById('sidebarName').textContent = getLang() === 'ar' ? user.nameAr : user.nameEn;
+  document.getElementById('welcomeMsg').textContent  = (getLang() === 'ar' ? 'مرحباً، ' : 'Welcome, ') + (getLang() === 'ar' ? user.nameAr : user.nameEn);
+  loadTeacherDashboard();
+</script>
+</body>
+</html>

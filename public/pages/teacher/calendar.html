@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التقويم — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">MeetEdu<span>منصة الاجتماعات</span></div>
+    <nav class="sidebar-nav">
+      <a href="/pages/teacher/dashboard.html"><span class="nav-icon">🏠</span><span data-i18n="dashboard">لوحة التحكم</span></a>
+      <a href="/pages/teacher/meetings.html"><span class="nav-icon">📅</span><span data-i18n="meetings">الاجتماعات</span></a>
+      <a href="/pages/teacher/availability.html"><span class="nav-icon">🕐</span><span data-i18n="availability">أوقات التوفر</span></a>
+      <a href="/pages/teacher/calendar.html" class="active"><span class="nav-icon">📆</span><span data-i18n="calendar">التقويم</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><strong id="sidebarName"></strong><span data-i18n="teacher">معلم</span></div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="handleLogout()" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+    <div class="page-header"><h1 data-i18n="calendar">التقويم</h1></div>
+
+    <div class="calendar-wrap">
+      <div id="calendar"></div>
+    </div>
+
+    <div id="eventPopup" class="event-popup hidden">
+      <button class="close-btn" onclick="closePopup()">✕</button>
+      <h4 id="popupTitle"></h4>
+      <p id="popupDate"></p>
+      <p id="popupTime"></p>
+      <p id="popupClass"></p>
+      <p id="popupStatus"></p>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/teacher.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['teacher']);
+  if (!user.profileSetup) location.href = '/pages/teacher/setup.html';
+  document.getElementById('sidebarName').textContent = getLang() === 'ar' ? user.nameAr : user.nameEn;
+  initTeacherCalendar();
+</script>
+</body>
+</html>

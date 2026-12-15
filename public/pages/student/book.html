@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز اجتماع — MeetEdu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">MeetEdu<span>منصة الاجتماعات</span></div>
+    <nav class="sidebar-nav">
+      <a href="/pages/student/dashboard.html"><span class="nav-icon">🏠</span><span data-i18n="dashboard">لوحة التحكم</span></a>
+      <a href="/pages/student/book.html" class="active"><span class="nav-icon">➕</span><span data-i18n="bookMeeting">حجز اجتماع</span></a>
+      <a href="/pages/student/meetings.html"><span class="nav-icon">📅</span><span data-i18n="meetings">اجتماعاتي</span></a>
+      <a href="/pages/student/calendar.html"><span class="nav-icon">📆</span><span data-i18n="calendar">التقويم</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><strong id="sidebarName"></strong><span data-i18n="student">طالب</span></div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="handleLogout()" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="lang-toggle"><button id="langBtn" onclick="toggleLang()">EN</button></div>
+    <div class="page-header"><h1 data-i18n="bookMeeting">حجز اجتماع</h1></div>
+
+    <!-- Step indicators -->
+    <div class="steps" id="stepsBar">
+      <div class="step active" id="step1Ind">
+        <div><div class="step-num">1</div></div>
+        <span id="stepLbl1">المعلم والتاريخ</span>
+      </div>
+      <div class="step" id="step2Ind">
+        <div><div class="step-num">2</div></div>
+        <span id="stepLbl2">الوقت</span>
+      </div>
+      <div class="step" id="step3Ind">
+        <div><div class="step-num">3</div></div>
+        <span id="stepLbl3">التفاصيل</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Teacher + Date -->
+    <div class="section-card" id="stepPanel1">
+      <div class="form-section">
+        <h3 id="s1h1">١. اختر المعلم</h3>
+        <div class="form-group" style="margin-bottom:0">
+          <select id="teacherSelect" onchange="onTeacherChange()">
+            <option value="">...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section" id="dateSection" style="display:none">
+        <h3 id="s1h2">٢. اختر التاريخ</h3>
+        <div class="form-group" style="margin-bottom:0">
+          <input type="date" id="dateInput" onchange="onDateChange()" />
+        </div>
+      </div>
+
+      <div id="step1Error" class="error-msg hidden" style="margin-top:12px"></div>
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" id="nextToStep2" onclick="goToStep2()" style="display:none">
+          <span id="nextBtn1Lbl">التالي — اختر الوقت</span> ←
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Time slot -->
+    <div class="section-card" id="stepPanel2" style="display:none">
+      <div id="availSlotsSection">
+        <div class="form-section">
+          <h3 id="s2h1">الأوقات المتاحة</h3>
+          <div id="infoBox" class="info-box" style="display:none"></div>
+          <div class="slot-grid" id="slotGrid"></div>
+        </div>
+      </div>
+
+      <div id="customTimeSection" style="display:none">
+        <div class="form-section">
+          <h3 id="s2h2">اختر وقت الاجتماع</h3>
+          <div class="custom-time">
+            <div>
+              <label id="startLbl">وقت البداية</label><br/>
+              <input type="time" id="customStart" step="900" />
+            </div>
+          </div>
+          <div class="form-section" style="margin-top:16px;margin-bottom:0">
+            <h3 id="s2h3">مدة الاجتماع</h3>
+            <div class="duration-select" id="durationBtns">
+              <button class="dur-btn" onclick="selectDuration(this, 15)">15 دقيقة</button>
+              <button class="dur-btn" onclick="selectDuration(this, 30)">30 دقيقة</button>
+              <button class="dur-btn selected" onclick="selectDuration(this, 45)">45 دقيقة</button>
+              <button class="dur-btn" onclick="selectDuration(this, 60)">ساعة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <input type="hidden" id="selectedStart" />
+      <input type="hidden" id="selectedEnd" />
+      <div id="step2Error" class="error-msg hidden" style="margin-top:12px"></div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goToStep(1)" id="backBtn2">← <span id="backBtn2Lbl">رجوع</span></button>
+        <button class="btn btn-primary" onclick="goToStep3()" id="nextBtn2"><span id="nextBtn2Lbl">التالي — أضف التفاصيل</span> →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Details + Submit -->
+    <div class="section-card" id="stepPanel3" style="display:none">
+      <!-- Summary -->
+      <div class="info-box" id="bookingSummary" style="margin-bottom:20px"></div>
+
+      <div class="form-section">
+        <h3 id="s3h1">موضوع الاجتماع (اختياري)</h3>
+        <div class="form-group">
+          <label data-i18n="subjectAr">موضوع (عربي)</label>
+          <input type="text" id="subjectAr" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="subjectEn">Subject (English)</label>
+          <input type="text" id="subjectEn" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label data-i18n="notesAr">ملاحظات</label>
+          <textarea id="notesAr" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div id="step3Error"   class="error-msg hidden"   style="margin-top:12px"></div>
+      <div id="successMsg"   class="success-msg hidden" style="margin-top:12px"></div>
+
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goToStep(2)">← <span id="backBtn3Lbl">رجوع</span></button>
+        <button class="btn btn-primary" onclick="submitBooking()" id="submitBtn">
+          <span id="submitBtnLbl">تأكيد الحجز</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/student.js"></script>
+<script>
+  initLang();
+  const user = requireAuth(['student']);
+  if (!user.profileSetup) location.href = '/pages/student/setup.html';
+  document.getElementById('sidebarName').textContent = getLang() === 'ar' ? user.nameAr : user.nameEn;
+  document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+
+  let selectedDurationMins = 45;
+  let hasAvailability = false;
+
+  function selectDuration(btn, mins) {
+    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedDurationMins = mins;
+  }
+
+  function goToStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById('stepPanel' + i).style.display = i === n ? 'block' : 'none';
+      const ind = document.getElementById('step' + i + 'Ind');
+      ind.classList.remove('active','done');
+      if (i < n) ind.classList.add('done');
+      if (i === n) ind.classList.add('active');
+    });
+  }
+
+  loadTeachersForBooking();
+</script>
+</body>
+</html>
