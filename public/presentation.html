@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetEdu — عرض تقديمي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:    #4f46e5;
+      --primary-dk: #4338ca;
+      --primary-lt: #eef2ff;
+      --primary-mid:#818cf8;
+      --danger:     #ef4444;
+      --success:    #10b981;
+      --warning:    #f59e0b;
+      --bg:         #f5f4ff;
+      --surface:    #ffffff;
+      --border:     #e5e7eb;
+      --text:       #111827;
+      --text-muted: #6b7280;
+      --sidebar-bg: #1e1b4b;
+    }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Cairo', sans-serif; background: #0f0e1a; }
+
+    /* ── Deck ── */
+    .deck { width: 100vw; height: 100vh; position: relative; }
+
+    .slide {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .slide.active { display: flex; }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 12px; z-index: 999;
+      background: rgba(255,255,255,.12); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.2); border-radius: 50px;
+      padding: 10px 20px;
+    }
+    .nav button {
+      background: rgba(255,255,255,.18); border: none; color: #fff;
+      width: 36px; height: 36px; border-radius: 50%; font-size: 1rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .nav button:hover { background: var(--primary); }
+    .nav .counter { color: rgba(255,255,255,.85); font-size: .85rem; font-weight: 600; min-width: 50px; text-align: center; }
+    .nav .dots { display: flex; gap: 6px; }
+    .nav .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; transition: all .2s; }
+    .nav .dot.active { background: #fff; transform: scale(1.3); }
+
+    /* keyboard hint */
+    .kbd-hint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.3); font-size: .7rem; }
+
+    /* ══════════════════════════
+       SLIDE 1 — COVER
+    ══════════════════════════ */
+    .s-cover {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 45%, #4f46e5 100%);
+      align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .s-cover::before {
+      content: '';
+      position: absolute; width: 700px; height: 700px; border-radius: 50%;
+      background: rgba(255,255,255,.04); top: -280px; right: -280px;
+    }
+    .s-cover::after {
+      content: '';
+      position: absolute; width: 500px; height: 500px; border-radius: 50%;
+      background: rgba(255,255,255,.04); bottom: -200px; left: -150px;
+    }
+    .cover-card {
+      background: rgba(255,255,255,.97); border-radius: 28px;
+      padding: 64px 72px; text-align: center;
+      box-shadow: 0 32px 100px rgba(0,0,0,.35);
+      position: relative; z-index: 1;
+      border: 1px solid rgba(255,255,255,.6);
+      max-width: 600px; width: 90%;
+    }
+    .cover-logo {
+      font-size: 3.6rem; font-weight: 900;
+      background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; letter-spacing: -.03em; line-height: 1;
+    }
+    .cover-sub { color: var(--text-muted); font-size: 1rem; margin: 8px 0 32px; }
+    .cover-title { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .cover-desc { color: var(--text-muted); font-size: .95rem; line-height: 1.8; }
+    .cover-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+    .badge {
+      padding: 6px 16px; border-radius: 20px; font-size: .82rem; font-weight: 600;
+    }
+    .badge-indigo { background: var(--primary-lt); color: var(--primary); }
+    .badge-green  { background: #ecfdf5; color: #059669; }
+    .badge-orange { background: #fffbeb; color: #d97706; }
+
+    /* ══════════════════════════
+       SLIDE 2 — PROBLEM
+    ══════════════════════════ */
+    .s-problem {
+      background: linear-gradient(160deg, #1e1b4b 0%, #2d2a6e 100%);
+      align-items: center; justify-content: center; padding: 40px;
+    }
+    .problem-wrap { max-width: 920px; width: 100%; }
+    .slide-label {
+      font-size: .8rem; font-weight: 700; letter-spacing: .12em;
+      color: var(--primary-mid); text-transform: uppercase; margin-bottom: 10px;
+    }
+    .slide-h1 { font-size: 2.4rem; font-weight: 800; color: #fff; margin-bottom: 36px; line-height: 1.3; }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .prob-card {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 18px; padding: 28px 24px; display: flex; gap: 18px; align-items: flex-start;
+      transition: transform .2s;
+    }
+    .prob-card:hover { transform: translateY(-3px); }
+    .prob-icon {
+      width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .prob-icon.red   { background: rgba(239,68,68,.2); }
+    .prob-icon.amber { background: rgba(245,158,11,.2); }
+    .prob-icon.blue  { background: rgba(59,130,246,.2); }
+    .prob-icon.pink  { background: rgba(236,72,153,.2); }
+    .prob-text h3 { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .prob-text p  { color: rgba(255,255,255,.6); font-size: .88rem; line-height: 1.7; }
+
+    /* ══════════════════════════
+       SLIDE 3 — SOLUTION
+    ══════════════════════════ */
+    .s-solution {
+      background: var(--bg);
+      align-items: center; justify-content: center; padding: 40px;
+    }
+    .sol-wrap { max-width: 960px; width: 100%; }
+    .sol-header { text-align: center; margin-bottom: 40px; }
+    .sol-header .slide-label { color: var(--primary); }
+    .sol-header .slide-h1 { color: var(--text); font-size: 2.2rem; }
+    .sol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .sol-card {
+      background: #fff; border-radius: 20px; padding: 32px 24px; text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+      border: 1px solid var(--border); transition: transform .2s, box-shadow .2s;
+    }
+    .sol-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(79,70,229,.15); }
+    .sol-card-icon {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+    }
+    .sol-card-icon.indigo { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+    .sol-card-icon.green  { background: linear-gradient(135deg, #10b981, #34d399); }
+    .sol-card-icon.amber  { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .sol-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .sol-card p  { font-size: .88rem; color: var(--text-muted); line-height: 1.8; }
+    .sol-features { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+    .sol-feat {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--primary-lt); color: var(--primary);
+      padding: 8px 18px; border-radius: 20px; font-size: .85rem; font-weight: 600;
+    }
+    .sol-feat::before { content: '✓'; font-weight: 800; }
+
+    /* ══════════════════════════
+       SLIDE TEMPLATE — WITH SIDEBAR MOCKUP
+    ══════════════════════════ */
+    .s-app {
+      background: var(--bg);
+      flex-direction: row;
+      overflow: hidden;
+    }
+
+    /* decorative sidebar strip */
+    .deco-sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--sidebar-bg);
+      display: flex; flex-direction: column;
+      padding: 32px 0;
+    }
+    .deco-logo {
+      padding: 0 20px 28px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 16px;
+    }
+    .deco-logo strong {
+      display: block;
+      font-size: 1.3rem; font-weight: 800;
+      background: linear-gradient(135deg, #818cf8, #c7d2fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .deco-logo span { font-size: .72rem; color: rgba(255,255,255,.4); }
+    .deco-nav { flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 4px; }
+    .deco-nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      color: rgba(255,255,255,.55); font-size: .82rem;
+      text-decoration: none; transition: all .2s;
+    }
+    .deco-nav a.active {
+      background: linear-gradient(90deg, rgba(79,70,229,.5), rgba(79,70,229,.2));
+      color: #fff; font-weight: 700;
+      border-right: 3px solid #818cf8;
+    }
+    .deco-nav .nav-icon { font-size: 1rem; }
+    .deco-footer {
+      padding: 20px 20px 0;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .deco-user strong { display: block; color: #fff; font-size: .82rem; }
+    .deco-user span   { color: rgba(255,255,255,.4); font-size: .74rem; }
+
+    /* main content area */
+    .slide-content {
+      flex: 1; overflow: hidden;
+      display: flex; flex-direction: column;
+      padding: 36px 40px;
+      position: relative;
+    }
+    .slide-content .page-header { margin-bottom: 28px; }
+    .slide-content .page-header h1 { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+    .slide-content .page-header p  { color: var(--text-muted); font-size: .9rem; margin-top: 4px; }
+
+    /* stats grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: 16px; padding: 20px 22px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+      border: 1px solid var(--border);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(79,70,229,.12); }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+    }
+    .stat-icon.purple { background: linear-gradient(135deg,#4f46e5,#818cf8); }
+    .stat-icon.orange { background: linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .stat-icon.green  { background: linear-gradient(135deg,#10b981,#34d399); }
+    .stat-icon.red    { background: linear-gradient(135deg,#ef4444,#f87171); }
+    .stat-value { font-size: 1.7rem; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-label { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* table card */
+    .table-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+      border: 1px solid var(--border); overflow: hidden; flex: 1;
+    }
+    .table-card-header {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-card-header h3 { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .table-card table { width: 100%; border-collapse: collapse; }
+    .table-card th {
+      padding: 11px 20px; text-align: right; font-size: .78rem; font-weight: 700;
+      color: var(--text-muted); background: #fafafa; border-bottom: 1px solid var(--border);
+    }
+    .table-card td {
+      padding: 13px 20px; font-size: .85rem; color: var(--text);
+      border-bottom: 1px solid var(--border-lt);
+    }
+    .table-card tr:last-child td { border-bottom: none; }
+    .table-card tr:hover td { background: #fafbff; }
+
+    .pill {
+      display: inline-block; padding: 3px 12px; border-radius: 20px;
+      font-size: .75rem; font-weight: 700;
+    }
+    .pill-green  { background: #ecfdf5; color: #059669; }
+    .pill-amber  { background: #fffbeb; color: #d97706; }
+    .pill-red    { background: #fef2f2; color: #dc2626; }
+    .pill-indigo { background: var(--primary-lt); color: var(--primary); }
+    .pill-gray   { background: #f3f4f6; color: #6b7280; }
+
+    /* action btns */
+    .btn-sm-action {
+      padding: 5px 12px; border-radius: 8px; font-size: .78rem; font-weight: 600;
+      border: none; cursor: pointer; transition: all .2s;
+    }
+    .btn-confirm { background: #ecfdf5; color: #059669; }
+    .btn-cancel  { background: #fef2f2; color: #dc2626; }
+    .btn-reset   { background: var(--primary-lt); color: var(--primary); }
+
+    /* next meeting card */
+    .next-meeting {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-radius: 16px; padding: 20px 24px; color: #fff; margin-bottom: 20px;
+    }
+    .next-meeting .nm-label { font-size: .78rem; opacity: .7; margin-bottom: 4px; }
+    .next-meeting .nm-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .next-meeting .nm-meta  { display: flex; gap: 20px; font-size: .82rem; opacity: .85; }
+
+    /* availability grid */
+    .avail-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+    .avail-day { background: #fff; border-radius: 14px; padding: 14px 10px; text-align: center;
+      border: 1px solid var(--border); }
+    .avail-day .day-name { font-size: .78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+    .avail-slot {
+      background: var(--primary-lt); color: var(--primary);
+      border-radius: 8px; padding: 5px 4px; font-size: .72rem; font-weight: 600; margin-bottom: 6px;
+    }
+    .avail-add {
+      background: #f3f4f6; color: var(--text-muted);
+      border-radius: 8px; padding: 5px 4px; font-size: .78rem;
+      cursor: pointer; margin-top: 6px;
+    }
+
+    /* booking steps */
+    .steps-bar { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+    .step-item { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+    .step-item:not(:last-child)::after {
+      content: ''; position: absolute;
+      top: 18px; left: 0; width: 50%; height: 2px;
+      background: var(--border);
+    }
+    .step-item:not(:first-child)::before {
+      content: ''; position: absolute;
+      top: 18px; right: 0; width: 50%; height: 2px;
+      background: var(--border);
+    }
+    .step-item.done::after, .step-item.done::before { background: var(--primary); }
+    .step-item.active::before { background: var(--primary); }
+    .step-dot {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem; z-index: 1; position: relative;
+    }
+    .step-item.done   .step-dot { background: var(--primary); color: #fff; }
+    .step-item.active .step-dot { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px var(--primary-lt); }
+    .step-item.pending .step-dot { background: #f3f4f6; color: var(--text-muted); border: 2px solid var(--border); }
+    .step-label { font-size: .75rem; color: var(--text-muted); margin-top: 6px; font-weight: 600; }
+    .step-item.active .step-label { color: var(--primary); }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .slot-btn {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 10px 6px; text-align: center; cursor: pointer;
+      font-size: .82rem; font-weight: 600; color: var(--text);
+      transition: all .2s;
+    }
+    .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slot-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* calendar mockup */
+    .cal-wrap {
+      background: #fff; border-radius: 16px; border: 1px solid var(--border);
+      overflow: hidden; flex: 1;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+    }
+    .cal-header {
+      padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-header h3 { font-size: .95rem; font-weight: 700; }
+    .cal-header .cal-nav { display: flex; gap: 6px; }
+    .cal-header .cal-nav button {
+      background: #f3f4f6; border: none; border-radius: 8px; width: 30px; height: 30px;
+      cursor: pointer; font-size: .9rem;
+    }
+    .cal-week { display: grid; grid-template-columns: repeat(7,1fr); }
+    .cal-day-head {
+      padding: 10px 6px; text-align: center; font-size: .75rem; font-weight: 700;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .cal-cell {
+      min-height: 80px; border-right: 1px solid var(--border-lt);
+      border-bottom: 1px solid var(--border-lt); padding: 6px;
+    }
+    .cal-cell .cell-num { font-size: .75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .cal-cell.today .cell-num {
+      background: var(--primary); color: #fff; border-radius: 50%;
+      width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+    }
+    .cal-event {
+      background: var(--primary); color: #fff; border-radius: 5px;
+      padding: 2px 6px; font-size: .68rem; font-weight: 600; margin-bottom: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cal-event.amber { background: #f59e0b; }
+
+    /* ══════════════════════════
+       SLIDE 10 — SUMMARY
+    ══════════════════════════ */
+    .s-summary {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 45%, #4f46e5 100%);
+      align-items: center; justify-content: center; padding: 40px;
+      position: relative; overflow: hidden;
+    }
+    .s-summary::before {
+      content:''; position:absolute; width:600px; height:600px; border-radius:50%;
+      background:rgba(255,255,255,.04); top:-200px; right:-200px;
+    }
+    .summary-wrap { max-width: 960px; width: 100%; text-align: center; position: relative; z-index:1; }
+    .summary-wrap .slide-h1 { font-size: 2.4rem; color: #fff; margin-bottom: 10px; }
+    .summary-wrap .slide-sub { color: rgba(255,255,255,.65); font-size: 1rem; margin-bottom: 44px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 40px; }
+    .summary-card {
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+      border-radius: 18px; padding: 24px 16px; text-align: center;
+    }
+    .summary-card .sc-icon { font-size: 2rem; margin-bottom: 10px; }
+    .summary-card h3 { color: #fff; font-size: .95rem; font-weight: 700; margin-bottom: 6px; }
+    .summary-card p  { color: rgba(255,255,255,.6); font-size: .78rem; line-height: 1.6; }
+    .tech-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .tech-pill {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      color: #fff; padding: 7px 20px; border-radius: 20px; font-size: .82rem; font-weight: 600;
+    }
+
+    /* ── Screenshot placeholder ── */
+    .screenshot-wrap {
+      background: #fff; border-radius: 16px; border: 1px solid var(--border);
+      overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+      flex: 1; display: flex; flex-direction: column;
+    }
+    .screenshot-bar {
+      background: #f3f4f6; padding: 10px 16px; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ss-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .ss-dot.red { background: #ef4444; }
+    .ss-dot.amber { background: #f59e0b; }
+    .ss-dot.green { background: #10b981; }
+    .ss-url {
+      flex: 1; background: #fff; border-radius: 6px; padding: 4px 12px;
+      font-size: .75rem; color: var(--text-muted); border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* slide transition */
+    .slide { animation: fadeIn .35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+
+    /* two-column layout for some slides */
+    .two-col { display: flex; gap: 24px; flex: 1; overflow: hidden; }
+    .two-col .col-left  { flex: 1; display: flex; flex-direction: column; }
+    .two-col .col-right { flex: 1; display: flex; flex-direction: column; }
+
+    /* info panel */
+    .info-panel {
+      background: #fff; border-radius: 16px; border: 1px solid var(--border);
+      padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+    }
+    .info-panel h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+    .feature-list { list-style: none; }
+    .feature-list li {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border-lt); font-size: .88rem; color: var(--text-muted);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list .fi { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary-lt); color: var(--primary); display: flex; align-items: center;
+      justify-content: center; font-size: .75rem; font-weight: 800; }
+
+    .form-mock { display: flex; flex-direction: column; gap: 12px; }
+    .input-mock {
+      background: #f9f9ff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; font-size: .85rem; color: var(--text-muted);
+    }
+    .input-mock.focused { border-color: var(--primary); background: #fff; }
+
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════
+       SLIDE 1 — COVER
+  ══════════════════════════════════ -->
+  <div class="slide s-cover active" id="slide-1">
+    <div class="cover-card">
+      <div class="cover-logo">MeetEdu</div>
+      <div class="cover-sub">منصة الاجتماعات المدرسية الخاصة</div>
+      <div class="cover-title">تنظيم الاجتماعات الخاصة بين المعلمين والطلاب</div>
+      <div class="cover-desc">
+        نظام متكامل يتيح للطلاب حجز مواعيد خاصة مع معلميهم بشكل منظم وآمن،<br/>
+        مع لوحات تحكم احترافية لكل دور في المنظومة التعليمية.
+      </div>
+      <div class="cover-badges">
+        <span class="badge badge-indigo">🎓 ثلاثة أدوار</span>
+        <span class="badge badge-green">🌐 عربي / إنجليزي</span>
+        <span class="badge badge-orange">📅 تقويم تفاعلي</span>
+        <span class="badge badge-indigo">☁️ سحابي مجاني</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 2 — PROBLEM
+  ══════════════════════════════════ -->
+  <div class="slide s-problem" id="slide-2">
+    <div class="problem-wrap">
+      <div class="slide-label">المشكلة</div>
+      <div class="slide-h1">التحديات في التواصل المدرسي اليوم</div>
+      <div class="problem-grid">
+        <div class="prob-card">
+          <div class="prob-icon red">📞</div>
+          <div class="prob-text">
+            <h3>غياب نظام حجز منظّم</h3>
+            <p>يضطر الطلاب وأولياء الأمور إلى التواصل الهاتفي أو الحضور المباشر لترتيب لقاء مع المعلم دون ضمان وجوده.</p>
+          </div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon amber">⏰</div>
+          <div class="prob-text">
+            <h3>تضارب المواعيد</h3>
+            <p>لا توجد رؤية موحدة لأوقات المعلمين المتاحة، مما يؤدي إلى ازدحام أو تداخل في المواعيد.</p>
+          </div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon blue">🔒</div>
+          <div class="prob-text">
+            <h3>عدم التحكم في الوصول</h3>
+            <p>لا توجد آلية لضمان أن الطالب يتواصل فقط مع معلمي صفه ومادته الدراسية.</p>
+          </div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon pink">📊</div>
+          <div class="prob-text">
+            <h3>غياب الإشراف الإداري</h3>
+            <p>لا يملك مدير المدرسة أدوات لمتابعة الاجتماعات، إدارة المستخدمين، والإشراف على العملية بأكملها.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 3 — SOLUTION
+  ══════════════════════════════════ -->
+  <div class="slide s-solution" id="slide-3">
+    <div class="sol-wrap">
+      <div class="sol-header">
+        <div class="slide-label">الحل</div>
+        <div class="slide-h1" style="color:var(--text)">MeetEdu — المنصة الذكية للاجتماعات المدرسية</div>
+      </div>
+      <div class="sol-grid">
+        <div class="sol-card">
+          <div class="sol-card-icon indigo">👨‍💼</div>
+          <h3>المدير</h3>
+          <p>يدير الصفوف والمواد والمستخدمين، ويشرف على جميع الاجتماعات من لوحة تحكم مركزية.</p>
+        </div>
+        <div class="sol-card">
+          <div class="sol-card-icon amber">👩‍🏫</div>
+          <h3>المعلم</h3>
+          <p>يحدد صفوفه ومواده، يضبط أوقات توفره الأسبوعية، ويؤكد أو يلغي طلبات الاجتماع.</p>
+        </div>
+        <div class="sol-card">
+          <div class="sol-card-icon green">👨‍🎓</div>
+          <h3>الطالب</h3>
+          <p>يرى فقط معلمي صفه، يختار موعداً من الأوقات المتاحة، ويحجز بثلاث خطوات بسيطة.</p>
+        </div>
+      </div>
+      <div class="sol-features">
+        <span class="sol-feat">حجز ذكي بـ 3 خطوات</span>
+        <span class="sol-feat">تقويم Outlook</span>
+        <span class="sol-feat">عربي / إنجليزي</span>
+        <span class="sol-feat">تحكم في الوصول</span>
+        <span class="sol-feat">مجاني بالكامل</span>
+        <span class="sol-feat">سحابي على Render</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 4 — ADMIN DASHBOARD
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-4">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#" class="active"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#"><span class="nav-icon">🏫</span> الصفوف</a>
+        <a href="#"><span class="nav-icon">📚</span> المواد</a>
+        <a href="#"><span class="nav-icon">👥</span> المستخدمون</a>
+        <a href="#"><span class="nav-icon">📅</span> الاجتماعات</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>Owais</strong><span>المدير</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>لوحة التحكم — المدير</h1><p>نظرة شاملة على النظام</p></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon purple">👥</div>
+          <div><div class="stat-value">24</div><div class="stat-label">إجمالي المستخدمين</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">📅</div>
+          <div><div class="stat-value">58</div><div class="stat-label">إجمالي الاجتماعات</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div><div class="stat-value">12</div><div class="stat-label">مؤكدة هذا الأسبوع</div></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header"><h3>آخر الاجتماعات</h3></div>
+        <table>
+          <thead><tr><th>الطالب</th><th>المعلم</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr><td>أحمد محمد</td><td>ياسمين علي</td><td>15 ديس 2026</td><td><span class="pill pill-green">مؤكد</span></td></tr>
+            <tr><td>سارة خالد</td><td>محمد حسن</td><td>15 ديس 2026</td><td><span class="pill pill-amber">قيد الانتظار</span></td></tr>
+            <tr><td>عمر يوسف</td><td>فاطمة أحمد</td><td>16 ديس 2026</td><td><span class="pill pill-indigo">مكتمل</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 5 — ADMIN USERS & CLASSES
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-5">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#"><span class="nav-icon">🏫</span> الصفوف</a>
+        <a href="#"><span class="nav-icon">📚</span> المواد</a>
+        <a href="#" class="active"><span class="nav-icon">👥</span> المستخدمون</a>
+        <a href="#"><span class="nav-icon">📅</span> الاجتماعات</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>Owais</strong><span>المدير</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>إدارة المستخدمين والصفوف</h1><p>تحكم كامل في بنية النظام</p></div>
+      <div class="two-col">
+        <div class="col-left">
+          <div class="table-card" style="margin-bottom:0">
+            <div class="table-card-header"><h3>المستخدمون</h3></div>
+            <table>
+              <thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody>
+                <tr><td>ياسمين علي</td><td><span class="pill pill-indigo">معلم</span></td><td><span class="pill pill-green">فعّال</span></td><td><button class="btn-sm-action btn-reset">إعادة ضبط</button></td></tr>
+                <tr><td>أحمد محمد</td><td><span class="pill pill-amber">طالب</span></td><td><span class="pill pill-green">فعّال</span></td><td><button class="btn-sm-action btn-cancel">تعطيل</button></td></tr>
+                <tr><td>سارة خالد</td><td><span class="pill pill-amber">طالب</span></td><td><span class="pill pill-red">معطّل</span></td><td><button class="btn-sm-action btn-confirm">تفعيل</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="info-panel">
+            <h3>صلاحيات المدير</h3>
+            <ul class="feature-list">
+              <li><span class="fi">1</span> إضافة وحذف الصفوف والمواد الدراسية</li>
+              <li><span class="fi">2</span> تفعيل وتعطيل أي حساب في النظام</li>
+              <li><span class="fi">3</span> إعادة ضبط إعدادات المعلم أو الطالب</li>
+              <li><span class="fi">4</span> الاطلاع على جميع الاجتماعات في المنصة</li>
+              <li><span class="fi">5</span> حساب ثابت: owais / admin12345</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 6 — TEACHER SETUP + AVAILABILITY
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-6">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#"><span class="nav-icon">📅</span> الاجتماعات</a>
+        <a href="#" class="active"><span class="nav-icon">🕐</span> أوقات التوفر</a>
+        <a href="#"><span class="nav-icon">📆</span> التقويم</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>ياسمين علي</strong><span>معلم</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>المعلم — الإعداد وأوقات التوفر</h1><p>تحديد الصفوف والمواد والأوقات المتاحة</p></div>
+      <div class="two-col">
+        <div class="col-left">
+          <div class="info-panel" style="margin-bottom:16px">
+            <h3>الصفوف والمواد المُدرَّسة</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+              <div style="display:flex;gap:10px;align-items:center">
+                <div style="flex:1;background:#f9f9ff;border:1.5px solid var(--primary);border-radius:10px;padding:8px 12px;font-size:.82rem">الصف التاسع</div>
+                <div style="flex:1;background:#f9f9ff;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.82rem">الرياضيات</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <div style="flex:1;background:#f9f9ff;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.82rem">الصف العاشر</div>
+                <div style="flex:1;background:#f9f9ff;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.82rem">الرياضيات</div>
+              </div>
+            </div>
+          </div>
+          <div class="info-panel">
+            <h3>مميزات لوحة المعلم</h3>
+            <ul class="feature-list">
+              <li><span class="fi">✓</span> تعيين صفوف ومواد متعددة</li>
+              <li><span class="fi">✓</span> تحديد أوقات متاحة لكل يوم</li>
+              <li><span class="fi">✓</span> تأكيد أو إلغاء طلبات الاجتماع</li>
+              <li><span class="fi">✓</span> رؤية التقويم الأسبوعي / الشهري</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="info-panel" style="flex:1">
+            <h3>أوقات التوفر الأسبوعية</h3>
+            <div class="avail-grid" style="margin-top:12px">
+              <div class="avail-day"><div class="day-name">الأحد</div><div class="avail-slot">9:00</div><div class="avail-slot">10:00</div></div>
+              <div class="avail-day"><div class="day-name">الاثنين</div><div class="avail-add">+ إضافة</div></div>
+              <div class="avail-day"><div class="day-name">الثلاثاء</div><div class="avail-slot">11:00</div></div>
+              <div class="avail-day"><div class="day-name">الأربعاء</div><div class="avail-slot">9:00</div><div class="avail-slot">14:00</div></div>
+              <div class="avail-day"><div class="day-name">الخميس</div><div class="avail-add">+ إضافة</div></div>
+              <div class="avail-day"><div class="day-name">الجمعة</div><div class="avail-add">+ إضافة</div></div>
+              <div class="avail-day"><div class="day-name">السبت</div><div class="avail-add">+ إضافة</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 7 — TEACHER MEETINGS + CALENDAR
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-7">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#" class="active"><span class="nav-icon">📅</span> الاجتماعات</a>
+        <a href="#"><span class="nav-icon">🕐</span> أوقات التوفر</a>
+        <a href="#"><span class="nav-icon">📆</span> التقويم</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>ياسمين علي</strong><span>معلم</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>اجتماعات المعلم والتقويم</h1><p>متابعة وإدارة جميع الطلبات</p></div>
+      <div class="two-col">
+        <div class="col-left">
+          <div class="next-meeting" style="margin-bottom:16px">
+            <div class="nm-label">الاجتماع القادم</div>
+            <div class="nm-title">مراجعة الفصل الأول — أحمد محمد</div>
+            <div class="nm-meta"><span>📅 الاثنين 16 ديس</span><span>🕙 10:00 ص</span><span>📚 الصف التاسع</span></div>
+          </div>
+          <div class="table-card" style="flex:1">
+            <div class="table-card-header"><h3>طلبات الاجتماع</h3></div>
+            <table>
+              <thead><tr><th>الطالب</th><th>التاريخ</th><th>الوقت</th><th>الإجراء</th></tr></thead>
+              <tbody>
+                <tr><td>أحمد محمد</td><td>16 ديس</td><td>10:00</td><td><button class="btn-sm-action btn-confirm">تأكيد</button></td></tr>
+                <tr><td>نورة سعد</td><td>17 ديس</td><td>11:00</td><td><button class="btn-sm-action btn-confirm">تأكيد</button></td></tr>
+                <tr><td>خالد عمر</td><td>18 ديس</td><td>9:00</td><td><button class="btn-sm-action btn-cancel">إلغاء</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="cal-wrap">
+            <div class="cal-header">
+              <h3>ديسمبر 2026</h3>
+              <div class="cal-nav"><button>‹</button><button>›</button></div>
+            </div>
+            <div class="cal-week">
+              <div class="cal-day-head">الأحد</div><div class="cal-day-head">الاثنين</div>
+              <div class="cal-day-head">الثلاثاء</div><div class="cal-day-head">الأربعاء</div>
+              <div class="cal-day-head">الخميس</div><div class="cal-day-head">الجمعة</div>
+              <div class="cal-day-head">السبت</div>
+            </div>
+            <div class="cal-week" style="border-top:1px solid var(--border-lt)">
+              <div class="cal-cell"><div class="cell-num">14</div></div>
+              <div class="cal-cell today"><div class="cell-num">15</div><div class="cal-event">أحمد 10:00</div></div>
+              <div class="cal-cell"><div class="cell-num">16</div><div class="cal-event amber">نورة 11:00</div></div>
+              <div class="cal-cell"><div class="cell-num">17</div></div>
+              <div class="cal-cell"><div class="cell-num">18</div><div class="cal-event">خالد 9:00</div></div>
+              <div class="cal-cell"><div class="cell-num">19</div></div>
+              <div class="cal-cell"><div class="cell-num">20</div></div>
+            </div>
+            <div class="cal-week" style="border-top:1px solid var(--border-lt)">
+              <div class="cal-cell"><div class="cell-num">21</div></div>
+              <div class="cal-cell"><div class="cell-num">22</div></div>
+              <div class="cal-cell"><div class="cell-num">23</div><div class="cal-event">سارة 10:00</div></div>
+              <div class="cal-cell"><div class="cell-num">24</div></div>
+              <div class="cal-cell"><div class="cell-num">25</div></div>
+              <div class="cal-cell"><div class="cell-num">26</div></div>
+              <div class="cal-cell"><div class="cell-num">27</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 8 — STUDENT BOOKING (3 STEPS)
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-8">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#" class="active"><span class="nav-icon">📅</span> حجز اجتماع</a>
+        <a href="#"><span class="nav-icon">📋</span> اجتماعاتي</a>
+        <a href="#"><span class="nav-icon">📆</span> التقويم</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>أحمد محمد</strong><span>طالب</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>حجز اجتماع — الطالب</h1><p>ثلاث خطوات بسيطة لحجز موعدك</p></div>
+
+      <div class="steps-bar">
+        <div class="step-item done">
+          <div class="step-dot">✓</div>
+          <div class="step-label">اختر المعلم والتاريخ</div>
+        </div>
+        <div class="step-item active">
+          <div class="step-dot">2</div>
+          <div class="step-label">اختر الوقت المناسب</div>
+        </div>
+        <div class="step-item pending">
+          <div class="step-dot">3</div>
+          <div class="step-label">تأكيد الحجز</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="col-left">
+          <div class="info-panel" style="margin-bottom:16px">
+            <h3>الخطوة الأولى — الاختيار</h3>
+            <div class="form-mock">
+              <div class="input-mock">ياسمين علي — الرياضيات ✓</div>
+              <div class="input-mock">الاثنين 16 ديسمبر 2026 ✓</div>
+            </div>
+          </div>
+          <div class="info-panel">
+            <h3>مميزات حجز الطالب</h3>
+            <ul class="feature-list">
+              <li><span class="fi">✓</span> يرى فقط معلمي صفه ومادته</li>
+              <li><span class="fi">✓</span> الأوقات المتاحة تُعرض تلقائياً</li>
+              <li><span class="fi">✓</span> تنبيه عند امتلاء جميع المواعيد</li>
+              <li><span class="fi">✓</span> إضافة ملاحظة للمعلم عند الحجز</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="info-panel" style="flex:1">
+            <h3>الأوقات المتاحة — الاثنين 16 ديسمبر</h3>
+            <div class="slot-grid" style="margin-top:12px">
+              <div class="slot-btn">9:00 — 9:45</div>
+              <div class="slot-btn selected">10:00 — 10:45</div>
+              <div class="slot-btn">11:00 — 11:45</div>
+              <div class="slot-btn" style="background:#fef2f2;color:#dc2626;border-color:#fca5a5;cursor:not-allowed">محجوز</div>
+              <div class="slot-btn">13:00 — 13:45</div>
+              <div class="slot-btn">14:00 — 14:45</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 9 — STUDENT DASHBOARD + CALENDAR
+  ══════════════════════════════════ -->
+  <div class="slide s-app" id="slide-9">
+    <div class="deco-sidebar">
+      <div class="deco-logo"><strong>MeetEdu</strong><span>منصة الاجتماعات</span></div>
+      <nav class="deco-nav">
+        <a href="#" class="active"><span class="nav-icon">🏠</span> لوحة التحكم</a>
+        <a href="#"><span class="nav-icon">📅</span> حجز اجتماع</a>
+        <a href="#"><span class="nav-icon">📋</span> اجتماعاتي</a>
+        <a href="#"><span class="nav-icon">📆</span> التقويم</a>
+      </nav>
+      <div class="deco-footer">
+        <div class="deco-user"><strong>أحمد محمد</strong><span>طالب</span></div>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="page-header"><h1>لوحة الطالب والتقويم</h1><p>متابعة اجتماعاتك بسهولة</p></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card">
+          <div class="stat-icon purple">📅</div>
+          <div><div class="stat-value">5</div><div class="stat-label">إجمالي الاجتماعات</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">⏳</div>
+          <div><div class="stat-value">2</div><div class="stat-label">قيد الانتظار</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div><div class="stat-value">3</div><div class="stat-label">مؤكدة</div></div>
+        </div>
+      </div>
+      <div class="two-col" style="flex:1">
+        <div class="col-left">
+          <div class="table-card">
+            <div class="table-card-header"><h3>اجتماعاتي</h3></div>
+            <table>
+              <thead><tr><th>المعلم</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>ياسمين علي</td><td>16 ديس</td><td><span class="pill pill-amber">قيد الانتظار</span></td></tr>
+                <tr><td>محمد حسن</td><td>18 ديس</td><td><span class="pill pill-green">مؤكد</span></td></tr>
+                <tr><td>ياسمين علي</td><td>5 ديس</td><td><span class="pill pill-indigo">مكتمل</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="cal-wrap">
+            <div class="cal-header">
+              <h3>ديسمبر 2026</h3>
+              <div class="cal-nav"><button>‹</button><button>›</button></div>
+            </div>
+            <div class="cal-week">
+              <div class="cal-day-head">الأحد</div><div class="cal-day-head">الاثنين</div>
+              <div class="cal-day-head">الثلاثاء</div><div class="cal-day-head">الأربعاء</div>
+              <div class="cal-day-head">الخميس</div><div class="cal-day-head">الجمعة</div>
+              <div class="cal-day-head">السبت</div>
+            </div>
+            <div class="cal-week" style="border-top:1px solid var(--border-lt)">
+              <div class="cal-cell"><div class="cell-num">14</div></div>
+              <div class="cal-cell today"><div class="cell-num">15</div></div>
+              <div class="cal-cell"><div class="cell-num">16</div><div class="cal-event">ياسمين 10:00</div></div>
+              <div class="cal-cell"><div class="cell-num">17</div></div>
+              <div class="cal-cell"><div class="cell-num">18</div><div class="cal-event amber">محمد 9:00</div></div>
+              <div class="cal-cell"><div class="cell-num">19</div></div>
+              <div class="cal-cell"><div class="cell-num">20</div></div>
+            </div>
+            <div class="cal-week" style="border-top:1px solid var(--border-lt)">
+              <div class="cal-cell"><div class="cell-num">21</div></div>
+              <div class="cal-cell"><div class="cell-num">22</div></div>
+              <div class="cal-cell"><div class="cell-num">23</div></div>
+              <div class="cal-cell"><div class="cell-num">24</div></div>
+              <div class="cal-cell"><div class="cell-num">25</div></div>
+              <div class="cal-cell"><div class="cell-num">26</div></div>
+              <div class="cal-cell"><div class="cell-num">27</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SLIDE 10 — SUMMARY
+  ══════════════════════════════════ -->
+  <div class="slide s-summary" id="slide-10">
+    <div class="summary-wrap">
+      <div class="slide-label" style="color:var(--primary-mid)">خلاصة المشروع</div>
+      <div class="slide-h1">MeetEdu — منصة متكاملة وجاهزة</div>
+      <div class="slide-sub">نظام ذكي لتنظيم الاجتماعات المدرسية بين المعلمين والطلاب</div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="sc-icon">👨‍💼</div>
+          <h3>المدير</h3>
+          <p>تحكم كامل في المستخدمين، الصفوف، المواد والاجتماعات</p>
+        </div>
+        <div class="summary-card">
+          <div class="sc-icon">👩‍🏫</div>
+          <h3>المعلم</h3>
+          <p>يحدد صفوفه وأوقاته ويدير طلبات الاجتماع بسهولة</p>
+        </div>
+        <div class="summary-card">
+          <div class="sc-icon">👨‍🎓</div>
+          <h3>الطالب</h3>
+          <p>يحجز مع معلميه في 3 خطوات ويتابع مواعيده بالتقويم</p>
+        </div>
+        <div class="summary-card">
+          <div class="sc-icon">☁️</div>
+          <h3>الاستضافة</h3>
+          <p>مجاني على Render.com مع قاعدة بيانات MongoDB Atlas</p>
+        </div>
+      </div>
+      <div class="tech-row">
+        <span class="tech-pill">Node.js + Express</span>
+        <span class="tech-pill">MongoDB Atlas</span>
+        <span class="tech-pill">JWT Authentication</span>
+        <span class="tech-pill">FullCalendar.js</span>
+        <span class="tech-pill">Arabic RTL</span>
+        <span class="tech-pill">Render.com</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div class="nav" id="nav">
+  <button onclick="prevSlide()" title="السابق">&#8250;</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 10</span>
+  <button onclick="nextSlide()" title="التالي">&#8249;</button>
+</div>
+<div class="kbd-hint">← → للتنقل · مسافة للتالي</div>
+
+<script>
+  const TOTAL = 10;
+  let current = 1;
+
+  const dotsEl   = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+
+  // build dots
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    document.querySelectorAll('.dot')[current - 1].classList.remove('active');
+    current = Math.max(1, Math.min(TOTAL, n));
+    document.getElementById('slide-' + current).classList.add('active');
+    document.querySelectorAll('.dot')[current - 1].classList.add('active');
+    counterEl.textContent = current + ' / ' + TOTAL;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowDown'  || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp')  { e.preventDefault(); prevSlide(); }
+  });
+</script>
+</body>
+</html>
